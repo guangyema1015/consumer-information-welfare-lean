@@ -1,0 +1,30 @@
+name: Verify Lean proofs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      LEAN_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Verify release file checksums
+        run: sha256sum --check SHA256SUMS
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1
+        with:
+          auto-config: "false"
+          use-github-cache: "false"
+          use-mathlib-cache: "true"
+          build: "true"
+      - name: Rebuild from source and audit axiom dependencies
+        run: lake env python3 verify.py
