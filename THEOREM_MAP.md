@@ -1,6 +1,7 @@
 # Paper-to-proof map
 
-**Consumer Information and Welfare under Algorithmic Pricing**  
+**Consumer Information and Welfare under Algorithmic Pricing**
+
 Manuscript version: 17 December 2026
 
 This guide is for checking the correspondence between the economics and the
@@ -12,11 +13,11 @@ probability measure, **not** the mean. All expectations use real integrals.
 
 | Manuscript | Main declarations to inspect | Conclusion |
 |---|---|---|
-| Proposition 1, Section 2 and Appendix A | [Laws](Laws.lean): `lawExists`, `lawUnique`, `lawPayoff`, `lawMonopoly`, `lawBertrand`; [Consequences](Consequences.lean): `monopolyLaw`, `bertrandLaw` | Symmetric equilibrium, cumulative probabilities, absence of atoms in the interior case, profit, boundary choices |
-| Proposition 2(i), Section 5.1 and Appendix B.2 | [Pressure](Pressure.lean): `fewerSwitches`; [Consequences](Consequences.lean): `noGapAtom` | A fixed cut attracts weakly fewer additional shoppers as dispersion rises |
-| Proposition 2(ii), same sections | [Pressure](Pressure.lean): `marginalFormula`, `centeredDrop`, `marginalFalls`; [Consequences](Consequences.lean): `densityShape`, `pressureFromDensity` | For positive shopper share, the marginal current-profit gain from a cut strictly decreases |
-| Corollary 1, Section 5.3 and Appendix B.3 | [Pressure](Pressure.lean): `marginalAffine`, `stability`; [Consequences](Consequences.lean): `stabilityFromDensity` | At a fixed mean below one half and fixed shape, any second stationary scale at a higher shopper share is larger |
-| Proposition 3, Section 6.1 and Appendix B.4 | [Welfare](Welfare.lean): `directIdentity`, `symmetricBenefit`, `gapPositive`, `directRises`; [Consequences](Consequences.lean): `marginalWelfare`, `welfareRises` | The direct marginal welfare value of information strictly increases with the common scale |
+| Proposition 1, Section 2 and Appendix A | [Laws](Laws.lean): `lawExists`, `lawPayoff`, `lawMonopoly`; [Support](Support.lean): `supportCharacterisation`, `uniqueBySupport`, `bertrandBySupport`; [Consequences](Consequences.lean): `monopolyLaw`, `bertrandLaw` | Symmetric equilibrium, atomless interval support for interior shares, profit and both boundary choices |
+| Proposition 2(i), Section 5.1 and Appendix B.2 | [Exchange](Exchange.lean): `scaledWins`; [Pressure](Pressure.lean): `fewerSwitches`; [Consequences](Consequences.lean): `noGapAtom` | A fixed cut attracts weakly fewer additional shoppers as dispersion rises |
+| Proposition 2(ii), same sections | [Pressure](Pressure.lean): `marginalFormula`; [Exchange](Exchange.lean): `exchangeability`, `squareDensity`; [MarginalCut](MarginalCut.lean): `marginalCut`, `marginalProfitSlope`, `pressureByDerivative` | With a positive shopper share and interior support, the marginal current-profit gain has a strictly negative scale derivative |
+| Corollary 1, Section 5.3 and Appendix B.3 | [MarginalCut](MarginalCut.lean): `stabilityByBracket` | At a fixed mean below one half and fixed shape, any second stationary scale at a higher shopper share is larger |
+| Proposition 3, Section 6.1 and Appendix B.4 | [MinimumMoments](MinimumMoments.lean): `reflectedMinimum`, `minimumMoments`, `directByMoments`, `welfareByMoments` | The direct marginal welfare value of information strictly increases with the common scale |
 
 ## 1. Symmetric equilibrium
 
@@ -32,34 +33,52 @@ This is `returnAt`. The firm receives half the shoppers in a tie.
 `Nash b μ v`, used with `IsProbabilityMeasure μ`, means that prices are feasible
 almost surely, every feasible pure deviation earns at most v, and almost every
 price drawn from the common law earns v. This is the symmetric mixed best-response
-form of the game. `lawPayoff` integrates the last condition. No absence of atoms,
-connectedness of support or quantile optimality is assumed in `Nash`.
+form of the game. `lawPayoff` integrates the last condition.
+The proof does not assume atomlessness, connected support or an optimal price
+at every quantile.
 
-For 0 < b < 1, define r = (1 - sqrt(2b/(1+b)))/2. The candidate is zero below r,
-one above 1/2, and on that interval it is
+**Necessity (Appendix A).** For 0 < b < 1, the argument in
+[Support.lean](Support.lean) proceeds as follows.
 
-    F(p) = 1 - (1-b)/(8b) [1/(p(1-p)) - 4].
+1. Charging 1/2 guarantees at least (1-b)/8. A positive value and the
+   bound by per-consumer revenue exclude both endpoints, including as
+   limit points (`lowerValue`, `priceInterior`).
+2. Undercutting rules out atoms: at a positive atom, approaching from
+   below would bring a discrete gain in shoppers (`noJump`,
+   `atomlessByUndercutting`). Continuity of the resulting CDF extends
+   indifference from almost every price to the whole support
+   (`cdfContinuous`, `indifferentSupport`).
+3. The revenue comparison with 1/2 excludes higher prices
+   (`supportCeiling`). If the support had a gap, a firm at the left
+   endpoint could increase its price into the gap without changing its
+   sales probability (`noSupportGaps`).
+4. At the upper endpoint F = 1. The option to charge 1/2 to non-shoppers
+   forces that endpoint to equal 1/2 and the value to equal (1-b)/8
+   (`topRank`, `upperEndpoint`). At the lower endpoint F = 0.
+   Equating its revenue with that value identifies r = (1 - sqrt(2b/(1+b)))/2
+   (`bottomRank`, `lower`, `supportCharacterisation`).
+5. `uniqueBySupport` pins down the CDF at every real price. It is zero
+   below r, one above 1/2, and on the support it is
 
-`lower`, `endpoints`, `rising` and `indiff` prove the support bounds, endpoint
-values, strict increase and indifference. `equilibriumExists` checks deviations.
-`lawExists` constructs the corresponding Stieltjes probability measure using the
-continuous extended CDF. `lawUnique` gives F and L at **every** feasible price,
-and per-firm profit (1-b)/8. Support and atomlessness are expressed by the CDF
-properties, rather than by a separate theorem about topological support.
+       F(p) = 1 - (1-b)/(8b) [1/(p(1-p)) - 4].
 
-The key uniqueness step is `nearRank`: among best replies up to x one can
-approach the full cumulative mass through x. `noJump` uses deviations from below
-to rule out a profitable atom. This bounds the equilibrium value and pins down
-the CDF. The alternative rank-based formulation `Eqm` in Equilibrium.lean is
-not a hypothesis of `lawUnique`. At b = 0 and b = 1 the corresponding laws are
-point masses at 1/2 and 0. The interior formula is not evaluated at b = 0.
-No uniqueness claim is made for arbitrary asymmetric strategy profiles.
+**Sufficiency.** `endpoints`, `rising` and `indiff` verify the candidate
+CDF. `candidateNoDeviation` checks deviations on and off the support.
+`lawExists` constructs its Stieltjes probability measure and verifies
+the mixed best-response conditions.
+
+**Boundary cases.** For b = 0, maximising per-consumer revenue gives a point
+mass at 1/2. For b = 1, positive equilibrium profit would imply atomlessness
+and zero profit at the top of the support, a contradiction. With zero profit,
+every positive deviation must attract no shoppers, so the price is zero
+almost surely. The interior formula is not evaluated at b = 0. No uniqueness
+claim is made for arbitrary asymmetric strategy profiles.
 
 ## 2. Switching and the marginal gain from a cut
 
 Use the common-shape representation from Appendix B.1: price = m + sZ,
 with two independent draws. Unit variance is the paper's normalisation;
-the arguments work without it, since they compare scales of the **same** law.
+the switching and profit comparisons only require the shape to be fixed.
 With unit variance the scale is the standard deviation. A positive h is a cut.
 `feasible` requires prices at each scale to be in [0,1] almost surely.
 For a two-sided economic derivative the manuscript requires interior support.
@@ -67,6 +86,7 @@ Lean differentiates the algebraic payoff extension around zero, which agrees
 with the feasible-shift payoff there. It does not differentiate a clipped price.
 
 **Part (i).** Apart from ties, a new win requires 0 < s(Z1-Z2) < h. The common location cancels.
+`scaledWins` rewrites this event as 0 < Z1-Z2 < h/s.
 `noGapAtom` proves that both boundary events have probability zero for
 independent draws from a bounded-density law. `fewerSwitches` proves the
 nested-event comparison multiplied by b. This inclusion itself does not need
@@ -80,52 +100,88 @@ derives the technical hypotheses of `Shape`, including absolute continuity,
 the Lipschitz bound for the CDF and g(Z)>0 almost surely under its own law.
 It does not require a continuously differentiable density.
 
-Let F denote the shock CDF, not the price CDF. A rival's price is at most
-m + sz - h exactly when its shock is at most z - h/s. Integrating out the
-independent rival gives the following expected current profit, the starting
-economic equation for the Lean proof:
+### Appendix B.2(ii): from a price shift to the dispersion derivative
 
-    U_s(h) = E[rev(m+sZ-h) ((1-b)/2 + b(1-F(Z-h/s)))].
+Use F for the price CDF, H for the shock CDF, g for the shock density,
+and X = m + sZ for the first firm's price. The last argument of `U`
+is the unilateral price reduction h; the rival does not shift. The two
+derivatives below are taken with respect to **different variables**.
 
-`gainDeriv` uses Lebesgue differentiation. `gainLip` and `marginalFormula`
-justify differentiation inside the integral. Writing D_s(z) for the resulting
-integrand and q(r) = (1-b)/2 + b(1-r), the formal proof uses the identity
+1. **Expected profit.** `standardisePrice` proves F(p) = H((p-m)/s)
+   for the price law obtained from the shock law. `profitInPrices`
+   expresses the conditional expected payoff in the manuscript's units:
 
-    D_t(z) - D_s(z) - 2(t-s)q(F(0))z
-      = -b(t-s)[2z(F(z)-F(0)) + g(z)(m(1-m)/(st) + z²)].
+       U_s(h) = (1/2) E[(X-h)(1-X+h) (1+b(1-2F(X-h)))].
 
-For t > s > 0, 0 < m < 1 and b > 0 this is negative almost surely.
-The subtracted term has mean zero. This proves the same strict comparison
-as the paper without taking a second derivative or assuming its sign.
-This is an alternative proof, not a verification of every intermediate
-exchangeability calculation in the printed derivation.
+2. **Differentiate in h at zero.** `priceDensityAtDraw` proves that
+   f(X) = g(Z)/s almost surely. `gainDeriv` uses Lebesgue differentiation,
+   and `gainLip` and `marginalFormula` justify differentiation inside
+   the integral. `profitExpansion` gives the first displayed derivative:
+
+       U_s'(0) = -(1-2m)/2 - (b/2) E[(1-2X)(1-2F(X))]
+                 + b E[X(1-X) f(X)].
+
+3. **Exchangeability.** For an independent rival price Y, `signIsPriceSign`
+   describes the sign of Y-X including a zero for a tie. `meanSign` and
+   `conditionalRank` integrate this sign conditionally on the first draw.
+   `exchangeStep` averages over the two orders of the firms, and
+   `exchangeability` takes out the common positive scale:
+
+       E[(1-2X)(1-2F(X))] = E[(1-2X) sign(Y-X)]
+                           = E[(Y-X) sign(Y-X)]
+                           = s E|Z1-Z2|.
+
+4. **Equation marginal-cut.** In the density term one g comes from the
+   derivative and one from the probability measure. `squareDensity`
+   checks this change of measure. Write D = E|Z1-Z2|. `marginalCut` proves
+
+       U_s'(0) = -(1-2m)/2 + b B(s),
+       B(s) = ∫ [m(1-m)/s + (1-2m)z - s z²] g(z)² dz - s D/2.
+
+5. **Differentiate in s, holding m and g fixed.** `finiteTerms` establishes
+   integrability. `expandGain` and `expandSlope` collect the three constant
+   moments of g². Differentiating their coefficients in `scaleDerivative`
+   gives exactly the derivative in the paper:
+
+       d U_s'(0)/ds = -b [∫ (m(1-m)/s² + z²) g(z)² dz + D/2] < 0.
+
+   `insidePrices` states that the support has a positive margin to the
+   boundaries, the interior-support condition in the paper.
+   `locallyFeasible` shows the formula remains valid near the given scale.
+   `marginalProfitSlope` proves the derivative **of the marginal payoff**
+   and the strict sign, not just a derivative of the right-hand expression.
+   The integral is nonnegative and D is positive by independence and
+   atomlessness. `pressureByDerivative` applies the mean value theorem to
+   the formula between any two feasible positive scales.
 
 ## 3. Mean-price stability
 
-`stabilityFromDensity` compares 0 ≤ b < c ≤ 1 at fixed m in (0,1/2).
-Starting from a zero derivative in h, the derivative at that same scale is
-strictly positive when the shopper share rises. Any feasible zero derivative
-at the new share requires t > s. This is a conditional comparison: it does not
-assert that a stationary scale exists for every share, or that stationarity
-implies equilibrium or global optimality.
+In Appendix B.3, `stabilityByBracket` fixes m in (0,1/2) and compares
+0 ≤ b < c ≤ 1. A zero initial marginal gain forces B(s) > 0 in the
+equation above. Increasing the shopper share therefore raises the gain
+at the original scale. The negative scale derivative then implies that
+any new stationary scale must exceed s. This is a conditional result, not
+a claim of existence or global optimality.
 
 ## 4. Direct welfare
 
-`jointWelfare` uses the two second moments under the product law:
-the equal-weight average of the squared prices and the squared minimum.
-`marginalWelfare` proves that holding that law fixed, differentiating with
-respect to b gives the expectation of |x-y|(x+y)/4. This is G(J)/2, not
-the total derivative when firms also change prices.
+Appendix B.4 assumes independent draws from the same continuous law
+symmetric about a positive mean. The proof uses an atomless symmetric
+shock law with mean zero and second moment one; it needs no density.
 
-Proposition 3 requires a common **atomless** law symmetric about a positive
-mean, not a bounded density. `symmetricBenefit` reflects both shocks at once
-and uses invariance of the product law to obtain
+- `reflectedMinimum` equates the laws of the minimum shock and the
+  negative of the maximum shock. `reflectedMoment` transfers expectations.
+- `minimumMoments` uses max - min = |Z1-Z2| and the equality of the sums
+  of squares before and after sorting. Thus E[min] = -D/2 and E[min²] = 1.
+- `shiftSquare` expands the second moment of a shifted price.
+  `directByMoments` substitutes the two moments into the paper's
+  fixed-distribution derivative (M_N - M_S)/2. It obtains
 
-    direct marginal welfare = (m s/2) E|Z1-Z2|.
+      direct marginal welfare = (m s/2) E|Z1-Z2|.
 
-`gapPositive` uses independence and the null diagonal to give strict
-positivity. `welfareRises` compares the derivatives at two feasible scales.
-The proof does not apply that independence assumption to the learned prices.
+- `gapPositive` proves D > 0. `welfareByMoments` gives strict increase
+  with s at fixed m and shape. This is the direct derivative in the
+  shopper share, not the total derivative when firms change prices.
 
 ## Related checks and boundaries
 

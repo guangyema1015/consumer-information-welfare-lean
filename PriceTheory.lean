@@ -1,4 +1,5 @@
-import Consequences
+import Support
+import MinimumMoments
 
 -- Audit every named result, including supporting lemmas.
 -- Equilibrium.lean
@@ -14,28 +15,33 @@ import Consequences
 #print axioms PriceTheory.lowerValue
 #print axioms PriceTheory.noJump
 #print axioms PriceTheory.bandEq
-#print axioms PriceTheory.equilibriumExists
-#print axioms PriceTheory.optimalRank
-#print axioms PriceTheory.equilibriumValue
-#print axioms PriceTheory.compareCDF
-#print axioms PriceTheory.equilibriumUnique
-#print axioms PriceTheory.monopolyOnly
-#print axioms PriceTheory.bertrandOnly
+#print axioms PriceTheory.candidateNoDeviation
 #print axioms PriceTheory.pureEq
 #print axioms PriceTheory.monopolyExists
 #print axioms PriceTheory.bertrandExists
 
 -- Laws.lean
-#print axioms PriceTheory.Nash
-#print axioms PriceTheory.nearRank
-#print axioms PriceTheory.optimalPoint
-#print axioms PriceTheory.lawValue
-#print axioms PriceTheory.lawUnique
+#print axioms PriceTheory.Nash.base
 #print axioms PriceTheory.lawMonopoly
-#print axioms PriceTheory.lawBertrand
 #print axioms PriceTheory.lawExists
 #print axioms PriceTheory.pureLawExists
 #print axioms PriceTheory.lawPayoff
+
+-- Support.lean
+#print axioms PriceTheory.priceInterior
+#print axioms PriceTheory.atomlessByUndercutting
+#print axioms PriceTheory.cdfContinuous
+#print axioms PriceTheory.continuousPayoff
+#print axioms PriceTheory.indifferentSupport
+#print axioms PriceTheory.supportCompact
+#print axioms PriceTheory.topRank
+#print axioms PriceTheory.bottomRank
+#print axioms PriceTheory.supportCeiling
+#print axioms PriceTheory.noSupportGaps
+#print axioms PriceTheory.upperEndpoint
+#print axioms PriceTheory.supportCharacterisation
+#print axioms PriceTheory.uniqueBySupport
+#print axioms PriceTheory.bertrandBySupport
 
 -- Pressure.lean
 #print axioms PriceTheory.fewerSwitches
@@ -43,18 +49,11 @@ import Consequences
 #print axioms PriceTheory.shareBound
 #print axioms PriceTheory.gainLip
 #print axioms PriceTheory.marginalFormula
-#print axioms PriceTheory.centeredDrop
 #print axioms PriceTheory.strictIntegral
-#print axioms PriceTheory.marginalFalls
-#print axioms PriceTheory.marginalAffine
-#print axioms PriceTheory.stability
 
 -- Welfare.lean
 #print axioms PriceTheory.directIdentity
-#print axioms PriceTheory.valInt
-#print axioms PriceTheory.symmetricBenefit
 #print axioms PriceTheory.gapPositive
-#print axioms PriceTheory.directRises
 #print axioms PriceTheory.directMarginal
 #print axioms PriceTheory.allocation
 #print axioms PriceTheory.response
@@ -65,8 +64,6 @@ import Consequences
 -- Consequences.lean
 #print axioms PriceTheory.densityShape
 #print axioms PriceTheory.noGapAtom
-#print axioms PriceTheory.pressureFromDensity
-#print axioms PriceTheory.stabilityFromDensity
 #print axioms PriceTheory.monopolyLaw
 #print axioms PriceTheory.bertrandLaw
 #print axioms PriceTheory.lowerFalls
@@ -76,6 +73,42 @@ import Consequences
 #print axioms PriceTheory.criticalRoot
 #print axioms PriceTheory.uniqueWidth
 #print axioms PriceTheory.widthRises
-
 #print axioms PriceTheory.marginalWelfare
-#print axioms PriceTheory.welfareRises
+
+-- Exchange.lean
+#print axioms PriceTheory.scaledWins
+#print axioms PriceTheory.standardisePrice
+#print axioms PriceTheory.priceDensityAtDraw
+#print axioms PriceTheory.profitInPrices
+#print axioms PriceTheory.signIsPriceSign
+#print axioms PriceTheory.meanSign
+#print axioms PriceTheory.jumpInt
+#print axioms PriceTheory.conditionalRank
+#print axioms PriceTheory.exchangeStep
+#print axioms PriceTheory.exchangeability
+#print axioms PriceTheory.squareDensity
+
+-- MarginalCut.lean
+#print axioms PriceTheory.shockBound
+#print axioms PriceTheory.finiteTerms
+#print axioms PriceTheory.kernelInt
+#print axioms PriceTheory.profitExpansion
+#print axioms PriceTheory.marginalCut
+#print axioms PriceTheory.expandGain
+#print axioms PriceTheory.expandSlope
+#print axioms PriceTheory.scaleDerivative
+#print axioms PriceTheory.negativeSlope
+#print axioms PriceTheory.locallyFeasible
+#print axioms PriceTheory.marginalProfitSlope
+#print axioms PriceTheory.pressureByDerivative
+#print axioms PriceTheory.stabilityByBracket
+
+-- MinimumMoments.lean
+#print axioms PriceTheory.reflectedMinimum
+#print axioms PriceTheory.reflectedMoment
+#print axioms PriceTheory.shockPairBound
+#print axioms PriceTheory.boundedMoments
+#print axioms PriceTheory.minimumMoments
+#print axioms PriceTheory.shiftSquare
+#print axioms PriceTheory.directByMoments
+#print axioms PriceTheory.welfareByMoments

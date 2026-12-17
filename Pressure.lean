@@ -146,24 +146,6 @@ theorem marginalFormula (H : Shape μ F g K) (hb : b ∈ Icc (0:ℝ) 1)
 -- Instead of exchangeability, subtract a centred linear term. The remaining
 -- difference is strictly negative pointwise almost surely.
 omit [IsProbabilityMeasure μ] in
-lemma centeredDrop (H : Shape μ F g K) (hb : 0 < b) (hm : m ∈ Ioo (0:ℝ) 1)
-    (hs : 0 < s) (ht : s < t) {z : ℝ} (hg : 0 < g z) :
-    D F g m b t z - D F g m b s z < (2*(t-s)*share b (F 0))*z := by
-  have pt := hs.trans ht
-  have gap : 0 ≤ z * (F z - F 0) := by
-    rcases le_total 0 z with a|a
-    · exact mul_nonneg a (sub_nonneg.mpr (H.mono a))
-    · exact mul_nonneg_of_nonpos_of_nonpos a (sub_nonpos.mpr (H.mono a))
-  have h : 0 < 2*z*(F z-F 0)+g z*(rev m/(s*t)+z^2) := by
-    have v := revPos hm
-    exact add_pos_of_nonneg_of_pos (by nlinarith) (by positivity)
-  have e : 2*(t-s)*share b (F 0)*z - (D F g m b t z-D F g m b s z) =
-      b*(t-s)*(2*z*(F z-F 0)+g z*(rev m/(s*t)+z^2)) := by
-    unfold D rev share
-    field_simp
-    ring
-  exact sub_pos.mp (e.symm ▸ mul_pos (mul_pos hb (sub_pos.mpr ht)) h)
-
 lemma strictIntegral {α : Type} [MeasurableSpace α] {ν : Measure α} [IsProbabilityMeasure ν]
     {f h : α → ℝ} (i : Integrable f ν) (j : Integrable h ν)
     (lt : ∀ᵐ x ∂ν, f x < h x) : (∫ x, f x ∂ν) < ∫ x, h x ∂ν := by
@@ -175,59 +157,5 @@ lemma strictIntegral {α : Type} [MeasurableSpace α] {ν : Measure α} [IsProba
   obtain ⟨x,hx,ex⟩ := (lt.and hz).exists
   change h x - f x = 0 at ex
   linarith
-
-theorem marginalFalls (H : Shape μ F g K) (hb : b ∈ Ioc (0:ℝ) 1)
-    (hm : m ∈ Ioo (0:ℝ) 1) (hs : 0 < s) (ht : s < t)
-    (ps : feasible μ m s) (pt : feasible μ m t) :
-    deriv (U μ F m b t) 0 < deriv (U μ F m b s) 0 := by
-  obtain ⟨i,di⟩ := marginalFormula H (Ioc_subset_Icc_self hb) hs ps
-  obtain ⟨j,dj⟩ := marginalFormula H (Ioc_subset_Icc_self hb) (hs.trans ht) pt
-  rw [di.deriv,dj.deriv]
-  let c := 2*(t-s)*share b (F 0)
-  have h := strictIntegral (j.sub i) (H.first.const_mul c)
-    (H.positive.mono fun _ e => centeredDrop H hb.1 hm hs ht e)
-  change (∫ z, D F g m b t z-D F g m b s z ∂μ) < ∫ z, c*z ∂μ at h
-  rw [integral_sub j i,integral_const_mul,H.centered,mul_zero] at h
-  exact sub_neg.mp h
-
-lemma marginalAffine (H : Shape μ F g K) (hb : b ∈ Icc (0:ℝ) 1)
-    (hs : 0 < s) (ps : feasible μ m s) :
-    deriv (U μ F m b s) 0 =
-      (1-b)*(m-1/2)+b*deriv (U μ F m 1 s) 0 := by
-  have i := marginalFormula H hb hs ps
-  have j := marginalFormula H (show (1:ℝ) ∈ Icc (0:ℝ) 1 by constructor <;> norm_num) hs ps
-  rw [i.2.deriv,j.2.deriv]
-  have k : Integrable (fun z => (m-1/2)+s*z) μ := (integrable_const (μ := μ) (m-1/2)).add (H.first.const_mul s)
-  calc
-    _ = ∫ z, (1-b)*((m-1/2)+s*z) + b*D F g m 1 s z ∂μ := by
-      apply integral_congr_ae
-      filter_upwards with z
-      unfold D share
-      ring
-    _ = _ := by
-      rw [integral_add (k.const_mul (1-b)) (j.1.const_mul b),integral_const_mul,
-        integral_const_mul,integral_add (integrable_const _) (H.first.const_mul s),
-        integral_const_mul,H.centered]
-      simp
-
-theorem stability (H : Shape μ F g K) (hm : m ∈ Ioo (0:ℝ) (1/2))
-    {c : ℝ} (hb : b ∈ Icc (0:ℝ) 1) (bc : b < c) (hc : c ≤ 1)
-    (hs : 0 < s) (ht : 0 < t) (ps : feasible μ m s) (pt : feasible μ m t)
-    (old : deriv (U μ F m b s) 0 = 0) :
-    0 < deriv (U μ F m c s) 0 ∧ (deriv (U μ F m c t) 0 = 0 → s < t) := by
-  have cp := hb.1.trans_lt bc
-  have rise : 0 < deriv (U μ F m c s) 0 := by
-    rw [marginalAffine H hb hs ps] at old
-    rw [marginalAffine H ⟨cp.le,hc⟩ hs ps]
-    have h : 0 < deriv (U μ F m 1 s) 0 - (m-1/2) := by
-      by_contra! a
-      nlinarith [mul_nonpos_of_nonneg_of_nonpos hb.1 a, hm.2]
-    nlinarith [mul_pos (sub_pos.mpr bc) h]
-  refine ⟨rise,fun new => ?_⟩
-  rcases lt_trichotomy s t with lt|eq|gt
-  · exact lt
-  · rw [eq] at rise; linarith
-  · have z := marginalFalls H ⟨cp,hc⟩ ⟨hm.1,by linarith [hm.2]⟩ ht gt pt ps
-    linarith
 
 end PriceTheory

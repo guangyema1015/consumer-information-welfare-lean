@@ -64,20 +64,6 @@ theorem noGapAtom (H : DensityLaw μ g K) (hs : 0 < s) (h : ℝ) :
   simp_rw [e]
   simp
 
-theorem pressureFromDensity (H : DensityLaw μ g K) (hb : b ∈ Ioc (0:ℝ) 1)
-    (hm : m ∈ Ioo (0:ℝ) 1) (hs : 0 < s) (ht : s < t)
-    (ps : feasible μ m s) (pt : feasible μ m t) :
-    deriv (U μ (through μ) m b t) 0 < deriv (U μ (through μ) m b s) 0 :=
-  marginalFalls (densityShape H) hb hm hs ht ps pt
-
-theorem stabilityFromDensity (H : DensityLaw μ g K) (hm : m ∈ Ioo (0:ℝ) (1/2))
-    (hb : b ∈ Icc (0:ℝ) 1) (bc : b < c) (hc : c ≤ 1)
-    (hs : 0 < s) (ht : 0 < t) (ps : feasible μ m s) (pt : feasible μ m t)
-    (old : deriv (U μ (through μ) m b s) 0 = 0) :
-    0 < deriv (U μ (through μ) m c s) 0 ∧
-      (deriv (U μ (through μ) m c t) 0 = 0 → s < t) :=
-  stability (densityShape H) hm hb bc hc hs ht ps pt old
-
 theorem monopolyLaw : Nash 0 (Measure.dirac (1/2)) (rev (1/2)/2) :=
   pureLawExists (by constructor <;> norm_num) monopolyExists
 
@@ -95,7 +81,7 @@ theorem cdfOrder (hb : b ∈ Ioo (0:ℝ) 1) (hc : c ∈ Ioo (0:ℝ) 1) (bc : b <
   have ord := lowerFalls hb.1 bc
   by_cases a : x < floorP b
   · rw [show distFn b x = 0 by simp [distFn,a]]
-    exact ((equilibriumExists hc).bounds _ hx).1
+    exact ((candidateNoDeviation hc).bounds _ hx).1
   by_cases d : x ≤ 1/2
   · have z : x ∈ Icc (floorP b) (1/2) := ⟨le_of_not_gt a,d⟩
     rw [bandEq z,bandEq ⟨ord.le.trans z.1,d⟩]
@@ -192,12 +178,5 @@ theorem marginalWelfare (ps : feasible μ m s) (b : ℝ) :
   apply integral_congr_ae
   filter_upwards with z
   exact directIdentity _ _
-
-theorem welfareRises [NoAtoms μ] (symm : μ.map (fun x => -x) = μ)
-    (hm : 0 < m) (hs : 0 < s) (st : s < t)
-    (ps : feasible μ m s) (pt : feasible μ m t) (b : ℝ) :
-    deriv (jointWelfare μ m s) b < deriv (jointWelfare μ m t) b := by
-  rw [marginalWelfare ps,marginalWelfare pt]
-  exact directRises symm hm hs st ps pt
 
 end PriceTheory

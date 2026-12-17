@@ -10,7 +10,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent
-MODULES = ("Equilibrium", "Laws", "Pressure", "Welfare", "Consequences", "PriceTheory")
+MODULES = ("Equilibrium", "Laws", "Support", "Pressure", "Welfare", "Consequences", "Exchange", "MarginalCut", "MinimumMoments", "PriceTheory")
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
 FORBIDDEN = re.compile(r"\b(?:sorry|admit|axiom|unsafe|native_decide|sorryAx|trustCompiler)\b")
 PIN = "4.28.0-rc1"
@@ -71,14 +71,15 @@ def main():
             src = ROOT / (mod + ".lean")
             code = src.read_text(encoding="utf-8")
             require(not FORBIDDEN.search(code), "prohibited token in " + src.name)
-            names.extend(re.findall(r"^(?:theorem|lemma)\s+(\w+)", code, re.M))
+            names.extend(re.findall(r"^(?:theorem|lemma)\s+([\w.]+)", code, re.M))
             shutil.copyfile(src, work / src.name)
             out = run([lean, "-j4", "-o", mod + ".olean", src.name], work, env)
             report("PASS " + src.name + " sha256=" + sha256(src.read_bytes()).hexdigest())
         # Lean reports transitive axiom dependencies, not just direct ones.
-        found = re.findall(r"'PriceTheory\.(\w+)'\s+(?:depends on axioms:\s*\[([^\]]*)\]"
+        found = re.findall(r"'PriceTheory\.([\w.]+)'\s+(?:depends on axioms:\s*\[([^\]]*)\]"
                            r"|does not depend on any axioms)", out)
-        require(len(found) == len(names) and {n for n, _ in found} == set(names),
+        require(len(found) == len(names) == len(set(names)) and
+                {n for n, _ in found} == set(names),
                 "missing, repeated or unexpected audit target:\n" + out)
         for name, raw in found:
             axioms = {a.strip() for a in raw.split(",") if a.strip()}

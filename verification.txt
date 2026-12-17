@@ -8,12 +8,16 @@ importGraph 875ad9d88ed684e39c16bdea260e6ecfa15afd60
 mathlib 5352afccd6866369be9de43f5b7ec47203555f44
 plausible 7311586e1a56af887b1081d05e80c11b6c41d212
 proofwidgets 6d65c6e0a25b8a52c13c3adeb63ecde3bfbb6294
-PASS Equilibrium.lean sha256=039f34ef97d047c2b95ccba8b361264ce2e3b59cd9f78201b7e5753e5124d69c
-PASS Laws.lean sha256=948302943c119bbc879999e08d007fec6d0c9685495e5eeaf6bee55943045abd
-PASS Pressure.lean sha256=5b50d9db98b5742c4ceed72c2a8a91e34870dc813f9b63d3bb54f07f4bff8ef4
-PASS Welfare.lean sha256=e114ba6e637469a5213f981290037d2a0af62e719433780c50a6dcb22ee7942c
-PASS Consequences.lean sha256=ad9fc4f2502a4da0b957ee4e6c9c4cbb3351f5f7be59496e9cd97a6e186a1e86
-PASS PriceTheory.lean sha256=89597cfbc5f4b30c4f4b8fa8bf86a76d6b27e9d642431bf4cf68cbd3a41dfecd
+PASS Equilibrium.lean sha256=3df1723752598109d8f1ea70aee011e99b92687890af2227785b7ff4fccb8cc5
+PASS Laws.lean sha256=12d81af700d2da615ee40a3273720a55d440e27c407cfbeb569f200510f321fc
+PASS Support.lean sha256=c679069126b62b745c73a1e02ecc8a39fe89e4b5f6812f0db43c61f31f0653f6
+PASS Pressure.lean sha256=29fc4158ed785497f5d9784bcc5add2b78a4db65a86f8c5486fc0525186f0ec9
+PASS Welfare.lean sha256=ac724a4ab75843d7ac4dce55926d800645ed2a48fc3e571e21a6275f35cbce53
+PASS Consequences.lean sha256=6c207a0c617d4ea775bc58d8c2e4c0bd08797d9c619efd583de69aebad0d5a97
+PASS Exchange.lean sha256=40e37abfd06641fdf12afb9c3c0a2f945ca0a4fe884cb733a184e1b98ef0be00
+PASS MarginalCut.lean sha256=78d55d60951e5a83e9ab1cfd95837751dd58958d454729f5e27c277c36ad32da
+PASS MinimumMoments.lean sha256=483ff86c0aa3003a5da33f5256ea300d86a04188974c1f098a7b1d7336cf5bbc
+PASS PriceTheory.lean sha256=160f0b76aa0e903923716bf93c345e7313566cf6bb7f1b19a7b23caa000d0d9b
 revMax: Classical.choice, Quot.sound, propext
 revPos: Classical.choice, Quot.sound, propext
 increasing: Classical.choice, Quot.sound, propext
@@ -26,41 +30,37 @@ rising: Classical.choice, Quot.sound, propext
 lowerValue: Classical.choice, Quot.sound, propext
 noJump: Classical.choice, Quot.sound, propext
 bandEq: Classical.choice, Quot.sound, propext
-equilibriumExists: Classical.choice, Quot.sound, propext
-optimalRank: Classical.choice, Quot.sound, propext
-equilibriumValue: Classical.choice, Quot.sound, propext
-compareCDF: Classical.choice, Quot.sound, propext
-equilibriumUnique: Classical.choice, Quot.sound, propext
-monopolyOnly: Classical.choice, Quot.sound, propext
-bertrandOnly: Classical.choice, Quot.sound, propext
+candidateNoDeviation: Classical.choice, Quot.sound, propext
 pureEq: Classical.choice, Quot.sound, propext
 monopolyExists: Classical.choice, Quot.sound, propext
 bertrandExists: Classical.choice, Quot.sound, propext
-Nash: Classical.choice, Quot.sound, propext
-nearRank: Classical.choice, Quot.sound, propext
-optimalPoint: Classical.choice, Quot.sound, propext
-lawValue: Classical.choice, Quot.sound, propext
-lawUnique: Classical.choice, Quot.sound, propext
+Nash.base: Classical.choice, Quot.sound, propext
 lawMonopoly: Classical.choice, Quot.sound, propext
-lawBertrand: Classical.choice, Quot.sound, propext
 lawExists: Classical.choice, Quot.sound, propext
 pureLawExists: Classical.choice, Quot.sound, propext
 lawPayoff: Classical.choice, Quot.sound, propext
+priceInterior: Classical.choice, Quot.sound, propext
+atomlessByUndercutting: Classical.choice, Quot.sound, propext
+cdfContinuous: Classical.choice, Quot.sound, propext
+continuousPayoff: Classical.choice, Quot.sound, propext
+indifferentSupport: Classical.choice, Quot.sound, propext
+supportCompact: Classical.choice, Quot.sound, propext
+topRank: Classical.choice, Quot.sound, propext
+bottomRank: Classical.choice, Quot.sound, propext
+supportCeiling: Classical.choice, Quot.sound, propext
+noSupportGaps: Classical.choice, Quot.sound, propext
+upperEndpoint: Classical.choice, Quot.sound, propext
+supportCharacterisation: Classical.choice, Quot.sound, propext
+uniqueBySupport: Classical.choice, Quot.sound, propext
+bertrandBySupport: Classical.choice, Quot.sound, propext
 fewerSwitches: Classical.choice, Quot.sound, propext
 gainDeriv: Classical.choice, Quot.sound, propext
 shareBound: Classical.choice, Quot.sound, propext
 gainLip: Classical.choice, Quot.sound, propext
 marginalFormula: Classical.choice, Quot.sound, propext
-centeredDrop: Classical.choice, Quot.sound, propext
 strictIntegral: Classical.choice, Quot.sound, propext
-marginalFalls: Classical.choice, Quot.sound, propext
-marginalAffine: Classical.choice, Quot.sound, propext
-stability: Classical.choice, Quot.sound, propext
 directIdentity: Classical.choice, Quot.sound, propext
-valInt: Classical.choice, Quot.sound, propext
-symmetricBenefit: Classical.choice, Quot.sound, propext
 gapPositive: Classical.choice, Quot.sound, propext
-directRises: Classical.choice, Quot.sound, propext
 directMarginal: Classical.choice, Quot.sound, propext
 allocation: Classical.choice, Quot.sound, propext
 response: Classical.choice, Quot.sound, propext
@@ -69,8 +69,6 @@ surplusDecomposition: Classical.choice, Quot.sound, propext
 dispersionAccounting: Classical.choice, Quot.sound, propext
 densityShape: Classical.choice, Quot.sound, propext
 noGapAtom: Classical.choice, Quot.sound, propext
-pressureFromDensity: Classical.choice, Quot.sound, propext
-stabilityFromDensity: Classical.choice, Quot.sound, propext
 monopolyLaw: Classical.choice, Quot.sound, propext
 bertrandLaw: Classical.choice, Quot.sound, propext
 lowerFalls: Classical.choice, Quot.sound, propext
@@ -81,5 +79,36 @@ criticalRoot: Classical.choice, Quot.sound, propext
 uniqueWidth: Classical.choice, Quot.sound, propext
 widthRises: Classical.choice, Quot.sound, propext
 marginalWelfare: Classical.choice, Quot.sound, propext
-welfareRises: Classical.choice, Quot.sound, propext
-PASS: 68 named theorems and lemmas; no warnings, proof placeholders or nonstandard axiom dependencies.
+scaledWins: Classical.choice, Quot.sound, propext
+standardisePrice: Classical.choice, Quot.sound, propext
+priceDensityAtDraw: Classical.choice, Quot.sound, propext
+profitInPrices: Classical.choice, Quot.sound, propext
+signIsPriceSign: Classical.choice, Quot.sound, propext
+meanSign: Classical.choice, Quot.sound, propext
+jumpInt: Classical.choice, Quot.sound, propext
+conditionalRank: Classical.choice, Quot.sound, propext
+exchangeStep: Classical.choice, Quot.sound, propext
+exchangeability: Classical.choice, Quot.sound, propext
+squareDensity: Classical.choice, Quot.sound, propext
+shockBound: Classical.choice, Quot.sound, propext
+finiteTerms: Classical.choice, Quot.sound, propext
+kernelInt: Classical.choice, Quot.sound, propext
+profitExpansion: Classical.choice, Quot.sound, propext
+marginalCut: Classical.choice, Quot.sound, propext
+expandGain: Classical.choice, Quot.sound, propext
+expandSlope: Classical.choice, Quot.sound, propext
+scaleDerivative: Classical.choice, Quot.sound, propext
+negativeSlope: Classical.choice, Quot.sound, propext
+locallyFeasible: Classical.choice, Quot.sound, propext
+marginalProfitSlope: Classical.choice, Quot.sound, propext
+pressureByDerivative: Classical.choice, Quot.sound, propext
+stabilityByBracket: Classical.choice, Quot.sound, propext
+reflectedMinimum: Classical.choice, Quot.sound, propext
+reflectedMoment: Classical.choice, Quot.sound, propext
+shockPairBound: Classical.choice, Quot.sound, propext
+boundedMoments: Classical.choice, Quot.sound, propext
+minimumMoments: Classical.choice, Quot.sound, propext
+shiftSquare: Classical.choice, Quot.sound, propext
+directByMoments: Classical.choice, Quot.sound, propext
+welfareByMoments: Classical.choice, Quot.sound, propext
+PASS: 93 named theorems and lemmas; no warnings, proof placeholders or nonstandard axiom dependencies.

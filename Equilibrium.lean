@@ -78,17 +78,11 @@ lemma rising (hb : b ∈ Ioo (0:ℝ) 1) :
   nlinarith
 
 -- L p and F p denote mass strictly below and weakly below p respectively.
--- The rank condition is the quantile form of the mixed best-response condition:
--- each interior rank has a representative best reply (including split ties).
 structure NoDeviation (b : ℝ) (L F : ℝ → ℝ) (v : ℝ) : Prop where
   bounds : ∀ p ∈ Icc (0:ℝ) 1, 0 ≤ L p ∧ L p ≤ F p ∧ F p ≤ 1
   order : ∀ x y : ℝ, x ∈ Icc (0:ℝ) 1 → y ∈ Icc (0:ℝ) 1 → x < y → F x ≤ L y
   ends : L 0 = 0 ∧ F 1 = 1
   dev : ∀ p ∈ Icc (0:ℝ) 1, rev p * share b ((L p + F p)/2) ≤ v
-structure Eqm (b : ℝ) (L F : ℝ → ℝ) (v : ℝ) : Prop extends NoDeviation b L F v where
-  rank : ∀ t ∈ Ioo (0:ℝ) 1, ∃ p ∈ Icc (0:ℝ) 1,
-    L p ≤ t ∧ t ≤ F p ∧ rev p * share b ((L p + F p)/2) = v
-
 variable {L F : ℝ → ℝ} {v : ℝ}
 
 lemma lowerValue (hb : b ∈ Icc (0:ℝ) 1) (E : NoDeviation b L F v) : bench b ≤ v := by
@@ -122,8 +116,8 @@ lemma bandEq {x : ℝ} (hx : x ∈ Icc (floorP b) (1/2)) :
     distFn b x = curve b x := by
   simp only [distFn, if_neg (not_lt.mpr hx.1), if_pos hx.2]
 
-theorem equilibriumExists (hb : b ∈ Ioo (0:ℝ) 1) :
-    Eqm b (distFn b) (distFn b) (bench b) := by
+theorem candidateNoDeviation (hb : b ∈ Ioo (0:ℝ) 1) :
+    NoDeviation b (distFn b) (distFn b) (bench b) := by
   obtain ⟨l,u,e⟩ := lower hb
   obtain ⟨el,eu⟩ := endpoints hb
   have m := (rising hb).monotoneOn
@@ -136,7 +130,7 @@ theorem equilibriumExists (hb : b ∈ Ioo (0:ℝ) 1) :
       rw [bandEq d]
       exact ⟨el ▸ m (left_mem_Icc.mpr u.le) d d.1,eu ▸ m d (right_mem_Icc.mpr u.le) c⟩
     simp only [distFn,if_neg a,if_neg c]; norm_num
-  refine ⟨⟨fun x _ => ⟨(bounds x).1,le_rfl,(bounds x).2⟩,?_,?_,?_⟩,?_⟩
+  refine ⟨fun x _ => ⟨(bounds x).1,le_rfl,(bounds x).2⟩,?_,?_,?_⟩
   · intro x y _ _ h
     by_cases a : x < floorP b
     · simpa [distFn,a] using (bounds y).1
@@ -161,137 +155,14 @@ theorem equilibriumExists (hb : b ∈ Ioo (0:ℝ) 1) :
     rw [show distFn b p = 1 by simp only [distFn,if_neg a,if_neg c]]
     unfold share bench
     nlinarith [mul_nonneg (sub_nonneg.mpr (revMax p)) (sub_nonneg.mpr hb.2.le)]
-  · intro t ht
-    have cont : ContinuousOn (curve b) (Icc (floorP b) (1/2)) := by
-      intro x hx
-      have hn : rev x ≠ 0 := (onBand hb hx).ne'
-      apply ContinuousAt.continuousWithinAt
-      unfold curve
-      have cr : ContinuousAt rev x := by unfold rev; fun_prop
-      exact continuousAt_const.sub (continuousAt_const.mul ((continuousAt_const.div cr hn).sub continuousAt_const))
-    obtain ⟨p,hp,he⟩ := intermediate_value_Icc u.le cont
-      (show t ∈ Icc (curve b (floorP b)) (curve b (1/2)) by
-        rw [el,eu]; exact Ioo_subset_Icc_self ht)
-    refine ⟨p,⟨l.le.trans hp.1,by linarith [hp.2]⟩,?_⟩
-    rw [bandEq hp,add_self_div_two]
-    exact ⟨he.le,he.ge,indiff hb (onBand hb hp)⟩
-
-lemma optimalRank (hb : 0 < b) (E : Eqm b L F v) (hv : 0 < v)
-    {t : ℝ} (ht : t ∈ Ioo (0:ℝ) 1) :
-    ∃ p ∈ Ioo (0:ℝ) 1, L p = t ∧ F p = t ∧ rev p * share b t = v := by
-  obtain ⟨p,⟨l,u⟩,a,c,e⟩ := E.rank t ht
-  have hp : p ∈ Ioo (0:ℝ) 1 := by
-    rcases l.eq_or_lt with h|h
-    · rw [← h] at e; simp [rev] at e; linarith
-    rcases u.eq_or_lt with j|j
-    · rw [j] at e; simp [rev] at e; linarith
-    exact ⟨h,j⟩
-  have f := noJump hb E.toNoDeviation hp e
-  have g : L p = t := by linarith
-  have k : F p = t := by linarith
-  rw [g,k,add_self_div_two] at e
-  exact ⟨p,hp,g,k,e⟩
-
-theorem equilibriumValue (hb : 0 < b) (hu : b ≤ 1) (E : Eqm b L F v) :
-    v = bench b := by
-  apply le_antisymm _ (lowerValue ⟨hb.le,hu⟩ E.toNoDeviation)
-  by_contra! lt
-  have pos : 0 < v := by unfold bench at lt; linarith
-  let t := max (1/2) (1-(v-bench b))
-  have ht : t ∈ Ioo (0:ℝ) 1 := ⟨lt_of_lt_of_le (by norm_num) (le_max_left _ _),
-    max_lt (by norm_num) (by linarith)⟩
-  obtain ⟨p,_,_,_,e⟩ := optimalRank hb E pos ht
-  have le : v ≤ 1/4 * share b t := e ▸ mul_le_mul_of_nonneg_right (revMax p)
-    (by unfold share; nlinarith [ht.2])
-  have sub : 1-(v-bench b) ≤ t := le_max_right _ _
-  unfold share at le
-  unfold bench at *
-  nlinarith [ht.2]
-
-lemma compareCDF {A B : ℝ → ℝ} (hb : b ∈ Ioo (0:ℝ) 1)
-    (E : Eqm b L F v) (D : Eqm b A B v) {x : ℝ} (hx : x ∈ Icc (0:ℝ) 1) :
-    F x ≤ B x := by
-  have ev := equilibriumValue hb.1 hb.2.le E
-  have pos : 0 < v := by rw [ev]; unfold bench; linarith [hb.2]
-  by_contra! lt
-  obtain ⟨t,ht,tf⟩ := exists_between lt
-  obtain ⟨p,hp,pl,pf,e⟩ := optimalRank hb.1 E pos
-    (show t ∈ Ioo (0:ℝ) 1 from ⟨lt_of_le_of_lt
-      ((D.bounds x hx).1.trans (D.bounds x hx).2.1) ht,tf.trans_le (E.bounds x hx).2.2⟩)
-  have px : p ≤ x := by
-    by_contra! h
-    linarith [E.order x p hx (Ioo_subset_Icc_self hp) h]
-  have pb : B p ≤ B x := by
-    rcases px.eq_or_lt with rfl|h
-    · exact le_rfl
-    exact (D.order p x (Ioo_subset_Icc_self hp) hx h).trans (D.bounds x hx).2.1
-  have hlt : (A p+B p)/2 < t := by
-    linarith [(D.bounds p (Ioo_subset_Icc_self hp)).2.1]
-  exact (not_lt_of_ge (D.dev p (Ioo_subset_Icc_self hp)))
-    (e ▸ mul_lt_mul_of_pos_left (sdec hb.1 hlt) (revPos hp))
-
-theorem equilibriumUnique (hb : b ∈ Ioo (0:ℝ) 1) (E : Eqm b L F v) :
-    v = bench b ∧ ∀ x ∈ Icc (0:ℝ) 1, F x = distFn b x ∧ L x = F x := by
-  have ev := equilibriumValue hb.1 hb.2.le E
-  have D := equilibriumExists hb
-  rw [← ev] at D
-  refine ⟨ev,fun x hx => ⟨le_antisymm (compareCDF hb E D hx) (compareCDF hb D E hx),?_⟩⟩
-  obtain ⟨l,m,u⟩ := E.bounds x hx
-  apply le_antisymm m
-  by_contra! h
-  obtain ⟨t,a,c⟩ := exists_between h
-  have pos : 0 < v := by rw [ev]; unfold bench; linarith [hb.2]
-  obtain ⟨p,hp,pl,pf,_⟩ := optimalRank hb.1 E pos
-    (show t ∈ Ioo (0:ℝ) 1 from ⟨l.trans_lt a,c.trans_le u⟩)
-  rcases lt_trichotomy p x with q|rfl|q
-  · linarith [E.order p x (Ioo_subset_Icc_self hp) hx q]
-  · linarith
-  · linarith [E.order x p hx (Ioo_subset_Icc_self hp) q]
-
-theorem monopolyOnly (E : Eqm 0 L F v) :
-    v = 1/8 ∧ ∀ t ∈ Ioo (0:ℝ) 1, L (1/2) ≤ t ∧ t ≤ F (1/2) := by
-  have lo := lowerValue (by constructor <;> norm_num) E.toNoDeviation
-  unfold bench at lo
-  have aux : ∀ t ∈ Ioo (0:ℝ) 1, v = 1/8 ∧ L (1/2) ≤ t ∧ t ≤ F (1/2) := by
-    intro t ht
-    obtain ⟨p,_,a,c,e⟩ := E.rank t ht
-    unfold rev share at e
-    have h : p = 1/2 := by nlinarith [sq_nonneg (p-1/2)]
-    subst p
-    exact ⟨by linarith,a,c⟩
-  exact ⟨(aux (1/2) (by constructor <;> norm_num)).1,fun t ht => (aux t ht).2⟩
-
-theorem bertrandOnly (E : Eqm 1 L F v) : v = 0 ∧ F 0 = 1 := by
-  have ev := equilibriumValue (by norm_num) le_rfl E
-  norm_num [bench] at ev
-  refine ⟨ev,?_⟩
-  have aux : ∀ p ∈ Icc (0:ℝ) 1, 0 < p → L p = 1 := by
-    intro p hp h
-    have q : p/2 ∈ Ioo (0:ℝ) 1 := ⟨by linarith,by linarith [hp.2]⟩
-    have le := Ioo_subset_Icc_self q
-    have d := E.dev _ le
-    have m := E.order _ _ le hp (by linarith)
-    unfold share at d
-    obtain ⟨_,a,c⟩ := E.bounds _ hp
-    nlinarith [revPos q, (E.bounds _ le).2.1,
-      mul_le_mul_of_nonneg_left (E.bounds _ le).2.1 (revPos q).le,
-      mul_le_mul_of_nonneg_left m (revPos q).le]
-  apply le_antisymm (E.bounds 0 ⟨le_rfl,by norm_num⟩).2.2
-  by_contra! lt
-  obtain ⟨t,a,c⟩ := exists_between lt
-  have z := E.bounds 0 ⟨le_rfl,by norm_num⟩
-  obtain ⟨p,hp,l,u,_⟩ := E.rank t ⟨by linarith [z.1,z.2.1],c⟩
-  rcases hp.1.eq_or_lt with e|e
-  · rw [← e] at u; linarith
-  · linarith [aux p hp e]
 
 def atomL (k x : ℝ) : ℝ := if k < x then 1 else 0
 def atomF (k x : ℝ) : ℝ := if k ≤ x then 1 else 0
 
 lemma pureEq {k : ℝ} (hk : k ∈ Icc (0:ℝ) 1)
     (h : ∀ p ∈ Icc (0:ℝ) 1, rev p * share b ((atomL k p + atomF k p)/2) ≤ rev k / 2) :
-    Eqm b (atomL k) (atomF k) (rev k/2) := by
-  refine ⟨⟨?_,?_,?_,h⟩,?_⟩
+    NoDeviation b (atomL k) (atomF k) (rev k/2) := by
+  refine ⟨?_,?_,?_,h⟩
   · intro p _
     unfold atomL atomF
     split_ifs <;> constructor <;> norm_num
@@ -300,19 +171,14 @@ lemma pureEq {k : ℝ} (hk : k ∈ Icc (0:ℝ) 1)
     unfold atomL atomF
     split_ifs <;> linarith
   · simp [atomL,atomF,not_lt.mpr hk.1,hk.2]
-  · intro t ht
-    refine ⟨k,hk,?_,?_,?_⟩
-    · simpa [atomL] using ht.1.le
-    · simpa [atomF] using ht.2.le
-    · simp only [atomL,atomF,lt_self_iff_false,if_false,le_refl,if_true,share]; ring
 
-theorem monopolyExists : Eqm 0 (atomL (1/2)) (atomF (1/2)) (rev (1/2)/2) := by
+theorem monopolyExists : NoDeviation 0 (atomL (1/2)) (atomF (1/2)) (rev (1/2)/2) := by
   apply pureEq (by constructor <;> norm_num)
   intro p _
   unfold share rev
   nlinarith [sq_nonneg (p-1/2)]
 
-theorem bertrandExists : Eqm 1 (atomL 0) (atomF 0) (rev 0/2) := by
+theorem bertrandExists : NoDeviation 1 (atomL 0) (atomF 0) (rev 0/2) := by
   apply pureEq (by constructor <;> norm_num)
   intro p hp
   rcases hp.1.eq_or_lt with h|h

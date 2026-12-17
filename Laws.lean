@@ -7,7 +7,7 @@ namespace PriceTheory
 set_option autoImplicit false
 set_option maxHeartbeats 1200000
 
--- Symmetric mixed best response for an actual price law, without a rank hypothesis.
+-- Symmetric mixed best response, with the tie probability split equally.
 def below (μ : Measure ℝ) (x : ℝ) := μ.real (Iio x)
 def through (μ : Measure ℝ) (x : ℝ) := μ.real (Iic x)
 def returnAt (b : ℝ) (μ : Measure ℝ) (x : ℝ) :=
@@ -32,112 +32,6 @@ lemma Nash.base (N : Nash b μ v) : NoDeviation b (below μ) (through μ) v := b
       exact propext ⟨fun _ => trivial,fun _ => hz.2⟩
     rw [through,measureReal_congr e,probReal_univ]
 
--- A full-measure set contains points of arbitrarily high cumulative rank below x.
-lemma nearRank (N : Nash b μ v) {x t : ℝ} (ht : 0 ≤ t) (lt : t < through μ x) :
-    ∃ p ∈ Icc (0:ℝ) 1, p ≤ x ∧ t < through μ p ∧ returnAt b μ p = v := by
-  let A := {p | p ∈ Icc (0:ℝ) 1 ∧ p ≤ x ∧ returnAt b μ p = v}
-  have mass : μ (Iic x) ≤ μ A := by
-    apply measure_mono_ae
-    filter_upwards [N.prices,N.best] with p hp e
-    exact fun h => ⟨hp,h,e⟩
-  have big : ENNReal.ofReal t < μ A := lt_of_lt_of_le
-    ((ENNReal.ofReal_lt_iff_lt_toReal ht (measure_ne_top μ _)).mpr lt) mass
-  have ne : A.Nonempty := by
-    by_contra! h
-    rw [h,measure_empty] at big
-    exact not_lt_of_ge (zero_le _) big
-  have bd : BddAbove A := ⟨x,fun _ h => h.2.1⟩
-  suffices ∃ p ∈ A, t < through μ p by
-    obtain ⟨p,⟨h,k,e⟩,a⟩ := this
-    exact ⟨p,h,k,a,e⟩
-  by_contra! le
-  have small : ∀ p ∈ A, μ (Iic p) ≤ ENNReal.ofReal t :=
-    fun p hp => (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top μ _) ht).mpr (le p hp)
-  by_cases a : sSup A ∈ A
-  · exact big.not_ge ((measure_mono (show A ⊆ Iic (sSup A) from
-      fun _ h => le_csSup bd h)).trans (small _ a))
-  obtain ⟨u,mono,lim,hu⟩ := exists_seq_tendsto_sSup ne bd
-  have sub : A ⊆ ⋃ i, Iic (u i) := by
-    intro y hy
-    have l := lt_of_le_of_ne (le_csSup bd hy) (by rintro rfl; contradiction)
-    obtain ⟨i,hi⟩ := (lim.eventually (Ioi_mem_nhds l)).exists
-    exact mem_iUnion.mpr ⟨i,le_of_lt hi⟩
-  have mo : Monotone (fun i => Iic (u i)) := fun _ _ h => Iic_subset_Iic.mpr (mono h)
-  apply big.not_ge
-  refine (measure_mono sub).trans ?_
-  rw [mo.measure_iUnion]
-  exact iSup_le fun i => small _ (hu i)
-
-lemma optimalPoint (N : Nash b μ v) (hb : 0 < b) (hv : 0 < v)
-    {x t : ℝ} (ht : 0 ≤ t) (h : t < through μ x) :
-    ∃ p ∈ Ioo (0:ℝ) 1, p ≤ x ∧ t < through μ p ∧ rev p * share b (through μ p) = v := by
-  obtain ⟨p,⟨l,u⟩,a,c,e⟩ := nearRank N ht h
-  unfold returnAt at e
-  have hp : p ∈ Ioo (0:ℝ) 1 := by
-    rcases l.eq_or_lt with k|k
-    · rw [← k] at e; simp [rev] at e; linarith
-    rcases u.eq_or_lt with j|j
-    · rw [j] at e; simp [rev] at e; linarith
-    exact ⟨k,j⟩
-  rw [noJump hb N.base hp e,add_self_div_two] at e
-  exact ⟨p,hp,a,c,e⟩
-
-theorem lawValue (hb : b ∈ Ioc (0:ℝ) 1) (N : Nash b μ v) : v = bench b := by
-  apply le_antisymm _ (lowerValue (Ioc_subset_Icc_self hb) N.base)
-  by_contra! lt
-  have pos : 0 < v := by unfold bench at lt; linarith [hb.2]
-  let t := max 0 (1-(v-bench b))
-  have ht : t < through μ 1 := by rw [N.base.ends.2]; exact max_lt (by norm_num) (by linarith)
-  obtain ⟨p,hp,_,a,e⟩ := optimalPoint N hb.1 pos (le_max_left _ _) ht
-  have w := (N.base.bounds _ (Ioo_subset_Icc_self hp)).2.2
-  have le : v ≤ 1/4 * share b (through μ p) := e ▸ mul_le_mul_of_nonneg_right (revMax p)
-    (by unfold share; nlinarith [hb.1,hb.2])
-  have sub := lt_of_le_of_lt (le_max_right _ _) a
-  unfold share at le
-  unfold bench at *
-  nlinarith [hb.2]
-
-theorem lawUnique (hb : b ∈ Ioo (0:ℝ) 1) (N : Nash b μ v) :
-    v = bench b ∧ ∀ x ∈ Icc (0:ℝ) 1, through μ x = distFn b x ∧ below μ x = through μ x := by
-  have ev := lawValue ⟨hb.1,hb.2.le⟩ N
-  have D := equilibriumExists hb
-  have pos : 0 < v := by rw [ev]; unfold bench; linarith [hb.2]
-  have upper : ∀ x ∈ Icc (0:ℝ) 1, through μ x ≤ distFn b x := by
-    intro x hx
-    by_contra! h
-    obtain ⟨p,hp,px,a,e⟩ := optimalPoint N hb.1 pos (D.bounds x hx).1 h
-    have ord : distFn b p ≤ distFn b x := by
-      rcases px.eq_or_lt with rfl|lt
-      · exact le_rfl
-      exact D.order _ _ (Ioo_subset_Icc_self hp) hx lt
-    have dev := D.dev p (Ioo_subset_Icc_self hp)
-    rw [add_self_div_two,← ev,← e] at dev
-    exact dev.not_gt (mul_lt_mul_of_pos_left ((sdec hb.1) (ord.trans_lt a)) (revPos hp))
-  have band : ∀ x ∈ Icc (floorP b) (1/2), through μ x = distFn b x ∧ below μ x = through μ x := by
-    intro x hx
-    have h : x ∈ Icc (0:ℝ) 1 := ⟨(lower hb).1.le.trans hx.1,by linarith [hx.2]⟩
-    have d := N.base.dev x h
-    have r := onBand hb hx
-    rw [ev,← indiff hb r,← bandEq hx] at d
-    have l : distFn b x ≤ (below μ x + through μ x)/2 := by
-      by_contra! k
-      exact d.not_gt (mul_lt_mul_of_pos_left ((sdec hb.1) k) r)
-    constructor <;> linarith [upper x h,(N.base.bounds _ h).2.1]
-  refine ⟨ev,fun x hx => ?_⟩
-  obtain ⟨l,k,u⟩ := N.base.bounds x hx
-  by_cases a : x < floorP b
-  · have z := upper x hx
-    rw [show distFn b x = 0 by simp [distFn,a]] at z ⊢
-    constructor <;> linarith
-  by_cases c : x ≤ 1/2
-  · exact band x ⟨le_of_not_gt a,c⟩
-  have m := right_mem_Icc.mpr (lower hb).2.1.le
-  have hi := (band _ m).1
-  rw [bandEq m,(endpoints hb).2] at hi
-  have r := N.base.order (1/2) x (by constructor <;> norm_num) hx (lt_of_not_ge c)
-  rw [show distFn b x = 1 by simp only [distFn,if_neg a,if_neg c]]
-  constructor <;> linarith
-
 theorem lawMonopoly (N : Nash 0 μ v) :
     v = 1/8 ∧ ∀ᵐ p ∂μ, p = 1/2 := by
   have lo := lowerValue (by constructor <;> norm_num) N.base
@@ -150,33 +44,6 @@ theorem lawMonopoly (N : Nash 0 μ v) :
   rw [e] at h
   norm_num [returnAt,rev,share] at h
   exact ⟨h.symm,eq⟩
-
-theorem lawBertrand (N : Nash 1 μ v) :
-    v = 0 ∧ ∀ᵐ p ∂μ, p = 0 := by
-  have ev := lawValue (by constructor <;> norm_num) N
-  norm_num [bench] at ev
-  refine ⟨ev,?_⟩
-  have h : ∀ n : ℕ, ∀ᵐ p ∂μ, p ∈ Iic (1 / ((n:ℝ)+1)) := by
-    intro n
-    let x := 1 / ((n:ℝ)+1)
-    have hx : 0 < x := by unfold x; positivity
-    have hu : x ≤ 1 := (div_le_one (by positivity : 0 < (n:ℝ)+1)).mpr (by simp)
-    have l : 1 ≤ through μ x := by
-      rcases hu.eq_or_lt with e|lt
-      · rw [e,N.base.ends.2]
-      have d := N.base.dev x ⟨hx.le,hu⟩
-      have y := (N.base.bounds x ⟨hx.le,hu⟩).2.1
-      by_contra! k
-      rw [ev] at d
-      exact d.not_gt (mul_pos (revPos ⟨hx,lt⟩) (by unfold share; linarith))
-    apply (mem_ae_iff_prob_eq_one measurableSet_Iic).mpr
-    change μ (Iic x) = 1
-    rw [← ENNReal.ofReal_toReal (measure_ne_top μ (Iic x)),
-      (le_antisymm (show through μ x ≤ 1 from measureReal_le_one) l :
-        (μ (Iic x)).toReal = 1),ENNReal.ofReal_one]
-  filter_upwards [N.prices,ae_all_iff.mpr h] with p hp hle
-  exact le_antisymm (ge_of_tendsto tendsto_one_div_add_atTop_nhds_zero_nat
-    (Eventually.of_forall hle)) hp.1
 
 theorem lawExists (hb : b ∈ Ioo (0:ℝ) 1) :
     ∃ ν : Measure ℝ, IsProbabilityMeasure ν ∧ Nash b ν (bench b) ∧
@@ -246,12 +113,12 @@ theorem lawExists (hb : b ∈ Ioo (0:ℝ) 1) :
     exact ⟨l.le.trans hp.1,by linarith [hp.2]⟩
   · intro x hx
     rw [returnAt,(laws x).1,(laws x).2]
-    exact (equilibriumExists hb).dev _ hx
+    exact (candidateNoDeviation hb).dev _ hx
   · filter_upwards [prices] with p hp
     rw [returnAt,(laws p).1,(laws p).2,add_self_div_two,bandEq hp,indiff hb (onBand hb hp)]
 
 theorem pureLawExists {k : ℝ} (hk : k ∈ Icc (0:ℝ) 1)
-    (H : Eqm b (atomL k) (atomF k) (rev k/2)) :
+    (H : NoDeviation b (atomL k) (atomF k) (rev k/2)) :
     Nash b (Measure.dirac k) (rev k/2) := by
   have f : ∀ p : ℝ, returnAt b (Measure.dirac k) p =
       rev p * share b ((atomL k p + atomF k p)/2) := by
