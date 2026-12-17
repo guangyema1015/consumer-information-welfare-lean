@@ -9,17 +9,17 @@ probability measure, **not** the mean. All expectations use real integrals.
 
 | Manuscript | Main declarations to inspect | Conclusion |
 |---|---|---|
-| Proposition 1, Section 2 and Appendix A | [Laws](Laws.lean): `lawExists`, `lawPayoff`, `lawMonopoly`; [Support](Support.lean): `supportCharacterisation`, `uniqueBySupport`, `bertrandBySupport`; [Consequences](Consequences.lean): `monopolyLaw`, `bertrandLaw` | Symmetric equilibrium, atomless interval support for interior shares, profit and both boundary choices |
-| Proposition 2(i), Section 5.1 and Appendix B.2 | [Exchange](Exchange.lean): `scaledWins`; [Pressure](Pressure.lean): `fewerSwitches`; [Consequences](Consequences.lean): `noGapAtom` | A fixed cut attracts weakly fewer additional shoppers as dispersion rises |
-| Proposition 2(ii), same sections | [Pressure](Pressure.lean): `marginalFormula`; [Exchange](Exchange.lean): `exchangeability`, `squareDensity`; [MarginalCut](MarginalCut.lean): `marginalCut`, `marginalProfitSlope`, `pressureByDerivative` | With a positive shopper share and interior support, the marginal current-profit gain has a strictly negative scale derivative |
-| Corollary 1, Section 5.3 and Appendix B.3 | [MarginalCut](MarginalCut.lean): `stabilityByBracket` | At a fixed mean below one half and fixed shape, any second stationary scale at a higher shopper share is larger |
-| Proposition 3, Section 6.1 and Appendix B.4 | [MinimumMoments](MinimumMoments.lean): `reflectedMinimum`, `minimumMoments`, `directByMoments`, `welfareByMoments` | The direct marginal welfare value of information strictly increases with the common scale |
+| Proposition 1, Section 2 and Appendix A | `Laws.lean`: `lawExists`, `lawPayoff`, `lawMonopoly`; `Support.lean`: `supportCharacterisation`, `uniqueBySupport`, `bertrandBySupport`; `Consequences.lean`: `monopolyLaw`, `bertrandLaw` | Symmetric equilibrium, atomless interval support for interior shares, profit and both boundary choices |
+| Proposition 2(i), Section 5.1 and Appendix B.2 | `Exchange.lean`: `scaledWins`; `Pressure.lean`: `fewerSwitches`; `Consequences.lean`: `noGapAtom` | A fixed cut attracts weakly fewer additional shoppers as dispersion rises |
+| Proposition 2(ii), same sections | `Pressure.lean`: `marginalFormula`; `Exchange.lean`: `exchangeability`, `squareDensity`; `MarginalCut.lean`: `marginalCut`, `marginalProfitSlope`, `pressureByDerivative` | With a positive shopper share and interior support, the marginal current-profit gain has a strictly negative scale derivative |
+| Corollary 1, Section 5.3 and Appendix B.3 | `MarginalCut.lean`: `stabilityByBracket` | At a fixed mean below one half and fixed shape, any second stationary scale at a higher shopper share is larger |
+| Proposition 3, Section 6.1 and Appendix B.4 | `MinimumMoments.lean`: `reflectedMinimum`, `minimumMoments`, `directByMoments`, `welfareByMoments` | The direct marginal welfare value of information strictly increases with the common scale |
 
 ## 1. Symmetric equilibrium
 
 The model has two identical firms, feasible prices in [0,1], linear demand,
 zero cost, equal assignment of non-shoppers, cheaper-firm allocation of shoppers,
-and half of ties for each firm. In [Equilibrium](Equilibrium.lean), `rev p = p(1-p)`.
+and half of ties for each firm. In `Equilibrium.lean`, `rev p = p(1-p)`.
 For a rival price law, L(p) is the probability of a price strictly below p
 and F(p) the probability of a price at or below p. The expected profit at p is
 
@@ -34,7 +34,7 @@ The proof does not assume atomlessness, connected support or an optimal price
 at every quantile.
 
 **Necessity (Appendix A).** For 0 < b < 1, the argument in
-[Support.lean](Support.lean) proceeds as follows.
+`Support.lean` proceeds as follows.
 
 1. Charging 1/2 guarantees at least (1-b)/8. A positive value and the
    bound by per-consumer revenue exclude both endpoints, including as
