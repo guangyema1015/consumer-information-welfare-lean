@@ -1,0 +1,12 @@
+name = "PriceTheory"
+version = "1.1.0"
+defaultTargets = ["PriceTheory"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.28.0-rc1"
+
+[[lean_lib]]
+name = "PriceTheory"
+roots = ["Equilibrium","Laws","Support","Pressure","Welfare","Consequences","Exchange","MarginalCut","MinimumMoments","PriceTheory"]
