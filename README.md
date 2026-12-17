@@ -89,10 +89,9 @@ and operating-system version strings may differ. Source hashes refer to the
 exact file bytes in the ZIP; changing line endings may change a hash without
 changing a theorem. `SHA256SUMS` records their checksums.
 
-## Scope and provenance
+## Scope of verification
 
-This version covers the formal statements described in the
-[paper-to-proof map](THEOREM_MAP.md). For a reproducible reference, cite the
-specific Git commit or tagged release rather than the moving main branch.
-OpenAI Codex assisted in drafting the Lean sources, verification script and
-documentation. No AI output is treated as a proof by the checker.
+Lean checks the formal proofs against their stated assumptions. The
+[paper-to-proof map](THEOREM_MAP.md) identifies the definitions, assumptions
+and theorems corresponding to each result in the manuscript.
+For a reproducible reference, cite the specific Git commit or tagged release.
